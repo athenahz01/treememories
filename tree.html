@@ -446,6 +446,24 @@
             throw new Error("Firebase not configured");
         }
 
+        const firebaseConfig = JSON.parse(window.__firebase_config);
+        
+        // Get tree ID and theme from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const treeId = urlParams.get('id') || 'default-tree';
+        const themeName = urlParams.get('theme') || 'classic';
+        
+        // Get pending tree data from localStorage (if just created)
+        let treeName = 'My Christmas Tree';
+        const pendingTree = localStorage.getItem('pendingTree');
+        if (pendingTree) {
+            const data = JSON.parse(pendingTree);
+            if (data.id === treeId) {
+                treeName = data.name;
+            }
+            localStorage.removeItem('pendingTree');
+        }
+
         const introLines = [
             "Welcome to",
             treeName,
@@ -484,24 +502,6 @@
         }
 
         playIntro();
-
-        const firebaseConfig = JSON.parse(window.__firebase_config);
-        
-        // Get tree ID and theme from URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const treeId = urlParams.get('id') || 'default-tree';
-        const themeName = urlParams.get('theme') || 'classic';
-        
-        // Get pending tree data from localStorage (if just created)
-        let treeName = 'My Christmas Tree';
-        const pendingTree = localStorage.getItem('pendingTree');
-        if (pendingTree) {
-            const data = JSON.parse(pendingTree);
-            if (data.id === treeId) {
-                treeName = data.name;
-            }
-            localStorage.removeItem('pendingTree');
-        }
         
         // Update page title
         document.querySelector('.header h1').textContent = treeName;
